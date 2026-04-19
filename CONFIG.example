@@ -1,0 +1,37 @@
+# YouTube下载器配置示例
+# 复制此文件并根据需要修改
+
+# 代理配置示例
+# 如果需要使用代理，请取消注释并修改以下行：
+
+# Windows PowerShell:
+# $env:YTD_PROXY = "http://127.0.0.1:7897"
+
+# Windows Command Prompt:
+# set YTD_PROXY=http://127.0.0.1:7897
+
+# Linux/macOS:
+# export YTD_PROXY="http://127.0.0.1:7897"
+
+# 常用代理格式：
+# HTTP代理: http://127.0.0.1:7897
+# SOCKS5代理: socks5://127.0.0.1:1080
+# 不使用代理: 留空或不设置环境变量
+
+# =========================================
+
+# Cookie配置示例
+# 如果遇到"Sign in to confirm you're not a bot"错误，需要设置Cookie
+
+# Windows PowerShell:
+# $env:YTD_COOKIES_BROWSER = "chrome"
+
+# Windows Command Prompt:
+# set YTD_COOKIES_BROWSER=chrome
+
+# Linux/macOS:
+# export YTD_COOKIES_BROWSER="chrome"
+
+# 支持的浏览器:
+# chrome, firefox, edge, safari, opera, brave, chromium
+# 注意: 需要在对应浏览器中已登录YouTube
