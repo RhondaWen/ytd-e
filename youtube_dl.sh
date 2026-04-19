@@ -17,15 +17,23 @@ echo -e "${GREEN}          YouTube 视频下载器${NC}"
 echo -e "${BLUE}============================================================${NC}"
 echo ""
 
+# 激活虚拟环境
+if [ -d ".venv" ]; then
+    source .venv/bin/activate
+    PYTHON="python"
+else
+    PYTHON="python"
+fi
+
 # 检查Python和yt-dlp
-if ! command -v python &> /dev/null; then
+if ! command -v $PYTHON &> /dev/null; then
     echo -e "${RED}错误: Python未安装${NC}"
     exit 1
 fi
 
-if ! python -c "import yt_dlp" 2>/dev/null; then
+if ! $PYTHON -c "import yt_dlp" 2>/dev/null; then
     echo -e "${RED}错误: yt-dlp未安装${NC}"
-    echo -e "${YELLOW}请运行: python -m pip install yt-dlp${NC}"
+    echo -e "${YELLOW}请运行: python -m venv .venv && source .venv/bin/activate && pip install yt-dlp${NC}"
     exit 1
 fi
 
@@ -48,12 +56,12 @@ case "$mode" in
     1)
         echo -e "${GREEN}启动交互式模式...${NC}"
         echo ""
-        python youtube_downloader.py
+        $PYTHON youtube_downloader.py
         ;;
     2)
         echo -e "${GREEN}快速模式使用方法:${NC}"
         echo ""
-        echo -e "${YELLOW}格式:${NC} python quick_download.py <URL> [质量] [文件名]"
+        echo -e "${YELLOW}格式:${NC} $PYTHON quick_download.py <URL> [质量] [文件名]"
         echo ""
         echo -e "${BLUE}质量选项:${NC}"
         echo "  best   - 最佳质量（默认）"
@@ -62,9 +70,9 @@ case "$mode" in
         echo "  audio  - 仅音频（MP3）"
         echo ""
         echo -e "${YELLOW}示例:${NC}"
-        echo "  python quick_download.py \"https://youtube.com/watch?v=xxx\""
-        echo "  python quick_download.py \"https://youtube.com/watch?v=xxx\" best"
-        echo "  python quick_download.py \"https://youtube.com/watch?v=xxx\" best \"我的视频\""
+        echo "  $PYTHON quick_download.py \"https://youtube.com/watch?v=xxx\""
+        echo "  $PYTHON quick_download.py \"https://youtube.com/watch?v=xxx\" best"
+        echo "  $PYTHON quick_download.py \"https://youtube.com/watch?v=xxx\" best \"我的视频\""
         echo ""
         read -p "请输入YouTube URL: " url
 
@@ -82,15 +90,34 @@ case "$mode" in
         echo -e "${GREEN}开始下载...${NC}"
 
         if [ -z "$filename" ]; then
-            python quick_download.py "$url" "$quality"
+            $PYTHON quick_download.py "$url" "$quality"
         else
-            python quick_download.py "$url" "$quality" "$filename"
+            $PYTHON quick_download.py "$url" "$quality" "$filename"
         fi
         ;;
     3)
         echo -e "${GREEN}使用说明:${NC}"
         echo ""
-        cat USAGE_GUIDE.md
+        echo -e "${YELLOW}详细使用说明请查看 README.md 文件${NC}"
+        echo ""
+        echo "快速参考:"
+        echo ""
+        echo -e "${BLUE}交互式模式:${NC}"
+        echo "  python youtube_downloader.py"
+        echo ""
+        echo -e "${BLUE}快速模式:${NC}"
+        echo "  python quick_download.py <URL> [质量] [文件名] [路径]"
+        echo ""
+        echo -e "${BLUE}质量选项:${NC}"
+        echo "  best   - 最佳质量（默认）"
+        echo "  medium - 中等质量（720p）"
+        echo "  low    - 低质量"
+        echo "  audio  - 仅音频（MP3）"
+        echo ""
+        echo -e "${BLUE}配置环境变量:${NC}"
+        echo "  YTD_PROXY          - 代理地址"
+        echo "  YTD_COOKIES_BROWSER - 浏览器名称（chrome/firefox等）"
+        echo "  YTD_ARIA2_THREADS   - aria2线程数（默认16）"
         ;;
     4)
         echo -e "${GREEN}下载文件夹内容:${NC}"

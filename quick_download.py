@@ -3,12 +3,26 @@
 """
 YouTube视频下载器 - 快速命令行版本
 支持直接指定质量和文件名，支持自定义下载路径
+优化版本：集成 aria2 多线程下载器，大幅提升下载速度
 """
 
 import sys
+import ssl
+import certifi
+
+# 修复 SSL 证书验证问题（必须在导入其他模块之前）
+# 使用 certifi 提供的证书包，比禁用验证更安全
+try:
+    ssl_context = ssl.create_default_context(cafile=certifi.where())
+    ssl._create_default_https_context = lambda: ssl_context
+except Exception:
+    # 如果 certifi 方式失败，使用不验证方式作为备用
+    ssl._create_default_https_context = ssl._create_unverified_context
+
 import yt_dlp
 from pathlib import Path
 import os
+import shutil
 
 # 代理配置 - 从环境变量读取，未设置则不使用代理
 PROXY = os.environ.get('YTD_PROXY', '')  # 例如: http://127.0.0.1:7897
@@ -18,9 +32,34 @@ PROXY = os.environ.get('YTD_PROXY', '')  # 例如: http://127.0.0.1:7897
 # 设置环境变量 YTD_COOKIES_BROWSER=chrome 即可
 COOKIES_BROWSER = os.environ.get('YTD_COOKIES_BROWSER', '')  # 例如: chrome
 
+# aria2 线程数配置 - 默认16线程，可通过环境变量调整
+ARIA2_THREADS = int(os.environ.get('YTD_ARIA2_THREADS', '16'))
+
+
+def find_aria2c():
+    """查找 aria2c 可执行文件路径"""
+    # 首先检查 PATH
+    aria2c_path = shutil.which('aria2c')
+    if aria2c_path:
+        return aria2c_path
+
+    # 如果不在 PATH，检查常见的 MSYS2 安装位置
+    common_paths = [
+        '/mingw64/bin/aria2c.exe',
+        '/ucrt64/bin/aria2c.exe',
+        '/clang64/bin/aria2c.exe',
+        'C:/msys64/mingw64/bin/aria2c.exe',
+    ]
+
+    for path in common_paths:
+        if Path(path).exists():
+            return path
+
+    return None
+
 
 def quick_download(url, quality='best', filename=None, download_path=None):
-    """快速下载视频"""
+    """快速下载视频（使用 aria2 多线程加速）"""
     # 使用自定义路径或默认的 downloads 目录
     if download_path:
         download_dir = Path(download_path)
@@ -40,6 +79,20 @@ def quick_download(url, quality='best', filename=None, download_path=None):
     # 添加Cookie配置
     if COOKIES_BROWSER:
         ydl_opts['cookiesfrombrowser'] = (COOKIES_BROWSER,)
+
+    # 检查并配置 aria2 多线程下载
+    aria2c_path = find_aria2c()
+    if aria2c_path:
+        ydl_opts['external_downloader'] = 'aria2c'
+        ydl_opts['external_downloader_args'] = [
+            '-x', str(ARIA2_THREADS),
+            '-k', '1M',
+            '-s', str(ARIA2_THREADS),
+            '--file-allocation=none',
+            '--check-certificate=false',  # 禁用SSL证书验证（Windows兼容性）
+        ]
+        if not shutil.which('aria2c'):
+            ydl_opts['external_downloader'] = aria2c_path
 
     # 文件名设置
     if filename:
@@ -64,6 +117,10 @@ def quick_download(url, quality='best', filename=None, download_path=None):
 
     print(f'开始下载: {url}')
     print(f'质量: {quality}')
+    if aria2c_path:
+        print(f'使用 aria2 多线程下载 ({ARIA2_THREADS} 线程)')
+    else:
+        print('警告: aria2 未安装，使用单线程下载')
     if filename:
         print(f'文件名: {filename}')
 

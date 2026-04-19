@@ -35,3 +35,22 @@
 # 支持的浏览器:
 # chrome, firefox, edge, safari, opera, brave, chromium
 # 注意: 需要在对应浏览器中已登录YouTube
+
+# =========================================
+
+# aria2 多线程配置示例
+# aria2 默认使用 16 线程下载，可通过环境变量调整
+
+# Windows PowerShell:
+# $env:YTD_ARIA2_THREADS = "32"
+
+# Windows Command Prompt:
+# set YTD_ARIA2_THREADS=32
+
+# Linux/macOS:
+# export YTD_ARIA2_THREADS="32"
+
+# 推荐配置:
+# 网络较好: 32 线程
+# 网络一般: 16 线程（默认）
+# 网络不稳定: 8 线程
